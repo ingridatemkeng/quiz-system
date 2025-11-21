@@ -1,0 +1,8 @@
+Flask==3.0.0 # le framework pour créer notre serveur web
+Flask-CORS==4.0.0 # permet au frontend de communiquer avec le backend
+Flask-SQLAlchemy==3.1.1 # permet de parler avec la base de données facilement
+PyMySQL==1.1.0 # connecteur pour MySQL
+Flask-JWT-Extended==4.5.3 # gère la connexion sécurisée
+bcrypt==4.1.1 # pour crypter les mots de passe
+python-dotenv==1.0.0
+cryptography==41.0.7

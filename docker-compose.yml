@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # Service de base de données MySQL
+  db:
+    image: mysql:8.0
+    container_name: quiz-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3307:3306"  # Port externe:Port interne
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - quiz-network
+
+  # Service Backend Flask
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: quiz-backend
+    restart: always
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      SECRET_KEY: ${FLASK_SECRET_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+    networks:
+      - quiz-network
+    volumes:
+      - ./backend:/app
+
+  # Service Frontend React
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: quiz-frontend
+    restart: always
+    ports:
+      - "8900:80"
+    depends_on:
+      - backend
+    networks:
+      - quiz-network
+    environment: 
+      REACT_APP_API_URL: http://172.30.40.76:5000 
+      
+# Volumes pour persister les données
+volumes: 
+  mysql_data:
+    driver: local 
+
+# Réseau pour que les conteneurs communiquent
+networks:
+  quiz-network:
+    driver: bridge
